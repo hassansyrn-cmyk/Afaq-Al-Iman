@@ -376,7 +376,7 @@ export default function App() {
         target: next[2].getTime(),
         hijri: formatHijri(new Date(clock), lang),
       }).catch(() => undefined);
-  }, [next[0], next[2].getTime(), city.id, lang]);
+  }, [next[0], next[2].getTime(), city.id, lang, new Date(clock).toDateString()]);
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     const builtInItem = adhkar.find((a) => a.id === tasbeeh.current);

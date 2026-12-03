@@ -20,7 +20,9 @@ import android.view.View;
 import android.widget.RemoteViews;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 public class PrayerWidgetProvider extends AppWidgetProvider {
     private static final String PREFS_NAME = "afaq_widget";
@@ -30,7 +32,7 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
     @Override public void onEnabled(Context c) { super.onEnabled(c); updateExisting(c); }
     @Override public void onReceive(Context c, Intent i) {
         super.onReceive(c, i);
-        if (ACTION_REFRESH.equals(i.getAction()) || Intent.ACTION_TIME_CHANGED.equals(i.getAction()) || Intent.ACTION_TIMEZONE_CHANGED.equals(i.getAction())) updateExisting(c);
+        if (ACTION_REFRESH.equals(i.getAction()) || Intent.ACTION_TIME_CHANGED.equals(i.getAction()) || Intent.ACTION_TIMEZONE_CHANGED.equals(i.getAction()) || Intent.ACTION_DATE_CHANGED.equals(i.getAction())) updateExisting(c);
     }
 
     private static void updateExisting(Context c) {
@@ -44,20 +46,29 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
         long target = p.getLong("target", System.currentTimeMillis());
         String raw = p.getString("schedule", "[]");
         long now = System.currentTimeMillis();
+        List<PrayerSchedule.Entry> schedule = new ArrayList<>();
         try {
             JSONArray items = new JSONArray(raw);
             for (int i = 0; i < items.length(); i++) {
                 JSONObject item = items.getJSONObject(i);
-                long candidate = item.getLong("target");
-                if (candidate > now) { prayer = item.getString("prayer"); target = candidate; break; }
+                schedule.add(new PrayerSchedule.Entry(item.getString("prayer"), item.getLong("target")));
             }
         } catch (Exception ignored) {}
+        PrayerSchedule.Entry upcoming = PrayerSchedule.findNext(schedule, now);
+        if (upcoming != null) {
+            prayer = upcoming.prayer;
+            target = upcoming.target;
+        } else if (target <= now) {
+            prayer = "—";
+            target = 0L;
+        }
+        boolean hasUpcomingPrayer = target > now;
         p.edit().putString("prayer", prayer).putLong("target", target).apply();
-        long remaining = Math.max(0L, target - now);
+        long remaining = hasUpcomingPrayer ? target - now : 0L;
         long base = SystemClock.elapsedRealtime() + remaining;
         String city = p.getString("city", "أبوظبي");
         String hijri = p.getString("hijri", null);
-        String prayerTime = DateFormat.getTimeFormat(context).format(new Date(target));
+        String prayerTime = hasUpcomingPrayer ? DateFormat.getTimeFormat(context).format(new Date(target)) : "—";
 
         Bitmap titleBmp = renderArabicTextBitmap(context, "آفاق الإيمان", 17f, 0xFFFFFFFF);
         Bitmap nextLabelBmp = renderArabicTextBitmap(context, "الصلاة القادمة", 11f, 0xE6FFFFFF);
@@ -78,13 +89,22 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
             views.setImageViewBitmap(R.id.widget_prayer_img, prayerBmp);
             views.setTextViewText(R.id.widget_prayer_time, "• " + prayerTime);
             views.setImageViewBitmap(R.id.widget_countdown_label_img, countdownLabelBmp);
-            views.setChronometer(R.id.widget_countdown, base, null, true);
+            if (hasUpcomingPrayer) {
+                views.setViewVisibility(R.id.widget_countdown, View.VISIBLE);
+                views.setViewVisibility(R.id.widget_countdown_fallback, View.GONE);
+                views.setChronometer(R.id.widget_countdown, base, null, true);
+            } else {
+                views.setViewVisibility(R.id.widget_countdown, View.GONE);
+                views.setViewVisibility(R.id.widget_countdown_fallback, View.VISIBLE);
+                views.setTextViewText(R.id.widget_countdown_fallback, "––:––:––");
+            }
             Intent open = new Intent(context, MainActivity.class);
             PendingIntent click = PendingIntent.getActivity(context, id, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             views.setOnClickPendingIntent(R.id.widget_root, click);
             AppWidgetManager.getInstance(context).updateAppWidget(id, views);
         }
-        scheduleRefresh(context, target + 1500L);
+        if (ids.length > 0 && hasUpcomingPrayer) scheduleRefresh(context, target);
+        else cancelRefresh(context);
     }
 
     private static Bitmap renderArabicTextBitmap(Context context, String text, float textSizeSp, int color) {
@@ -120,6 +140,10 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
     private static PendingIntent refreshIntent(Context c) {
         Intent i = new Intent(c, PrayerWidgetProvider.class).setAction(ACTION_REFRESH);
         return PendingIntent.getBroadcast(c, 7301, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+    private static void cancelRefresh(Context c) {
+        AlarmManager alarm = (AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
+        if (alarm != null) alarm.cancel(refreshIntent(c));
     }
     private static void scheduleRefresh(Context c, long at) {
         AlarmManager alarm = (AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
