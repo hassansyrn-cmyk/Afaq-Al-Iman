@@ -320,24 +320,27 @@ export default function App() {
   useEffect(() => {
     if (Capacitor.isNativePlatform())
       void PrayerWidget.update({
-        schedule: Array.from({ length: 3 }, (_, day) => {
+        schedule: Array.from({ length: 30 }, (_, day) => {
           const date = new Date(clock);
           date.setDate(date.getDate() + day);
+          const dayHijri = formatHijri(date, lang);
           const p = new PrayerTimes(
             new Coordinates(city.lat, city.lng),
             date,
             method(city),
           );
-          return [
-            ["fajr", p.fajr],
-            ["dhuhr", p.dhuhr],
-            ["asr", p.asr],
-            ["maghrib", p.maghrib],
-            ["isha", p.isha],
-          ] as const;
+          return (
+            [
+              ["fajr", p.fajr],
+              ["dhuhr", p.dhuhr],
+              ["asr", p.asr],
+              ["maghrib", p.maghrib],
+              ["isha", p.isha],
+            ] as const
+          ).map(([key, dt]) => ({ key, dt, dayHijri }));
         })
           .flat()
-          .filter((item) => item[1].getTime() > Date.now())
+          .filter((item) => item.dt.getTime() > Date.now())
           .map((item) => ({
             prayer: en
               ? (
@@ -348,7 +351,7 @@ export default function App() {
                     maghrib: "Maghrib",
                     isha: "Isha",
                   } as Record<string, string>
-                )[item[0]]
+                )[item.key]
               : (
                   {
                     fajr: "الفجر",
@@ -357,8 +360,9 @@ export default function App() {
                     maghrib: "المغرب",
                     isha: "العشاء",
                   } as Record<string, string>
-                )[item[0]],
-            target: item[1].getTime(),
+                )[item.key],
+            target: item.dt.getTime(),
+            hijri: item.dayHijri,
           })),
         prayer: en
           ? (

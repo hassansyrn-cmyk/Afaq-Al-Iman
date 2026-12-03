@@ -1,5 +1,5 @@
 import { registerPlugin } from "@capacitor/core";
-export type WidgetPrayerItem = { prayer: string; target: number };
+export type WidgetPrayerItem = { prayer: string; target: number; hijri?: string };
 export interface PrayerWidgetPlugin {
   update(options: {
     prayer: string;
