@@ -5,9 +5,13 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center_vertical"
-    android:padding="16dp"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp"
     android:background="@drawable/widget_background">
 
+    <!-- Top header row: icon + title/city + live clock -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -15,54 +19,39 @@
         android:gravity="center_vertical">
 
         <ImageView
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:padding="6dp"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:padding="3dp"
             android:src="@drawable/ic_widget_crescent_mosque"
-            android:contentDescription="هلال ومسجد" />
+            android:contentDescription="آفاق الإيمان" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="9dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="6dp"
             android:orientation="vertical">
 
-            <TextView
+            <ImageView
+                android:id="@+id/widget_title_img"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="آفاق الإيمان"
-                android:textColor="#FFFFFFFF"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:fontFamily="@font/reem_kufi_semibold"
-                android:shadowColor="#A6000000"
-                android:shadowDx="0"
-                android:shadowDy="1"
-                android:shadowRadius="3" />
+                android:adjustViewBounds="true"
+                android:maxHeight="24dp"
+                android:scaleType="fitStart"
+                android:contentDescription="آفاق الإيمان" />
 
             <TextView
                 android:id="@+id/widget_city"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
                 android:text="أبوظبي"
-                android:textColor="#E8FFFFFF"
-                android:textSize="13sp"
-                android:fontFamily="sans-serif-medium"
-                android:shadowColor="#99000000"
-                android:shadowDx="0"
-                android:shadowDy="1"
-                android:shadowRadius="3" />
-
-            <TextView
-                android:id="@+id/widget_hijri"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:text=""
-                android:textColor="#D0FFF1D5"
-                android:textSize="10sp"
+                android:textColor="#E6FFFFFF"
+                android:textSize="11.5sp"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:fontFamily="sans-serif-medium"
                 android:shadowColor="#99000000"
                 android:shadowDx="0"
@@ -76,25 +65,47 @@
             android:layout_height="wrap_content"
             android:format12Hour="h:mm:ss a"
             android:format24Hour="HH:mm:ss"
-            android:textColor="#FFF1D580"
-            android:textSize="18sp"
+            android:textColor="#FFF5DC8E"
+            android:textSize="14sp"
             android:textStyle="bold"
+            android:singleLine="true"
+            android:includeFontPadding="false"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
             android:shadowColor="#99000000"
             android:shadowDx="0"
             android:shadowDy="1"
-            android:shadowRadius="3" />
+            android:shadowRadius="2" />
     </LinearLayout>
 
+    <!-- Full-width single-line Hijri date (prevents awkward wrapping) -->
+    <TextView
+        android:id="@+id/widget_hijri"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text=""
+        android:textColor="#D9FFF1D5"
+        android:textSize="10.5sp"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:includeFontPadding="false"
+        android:fontFamily="sans-serif-medium"
+        android:shadowColor="#80000000"
+        android:shadowDx="0"
+        android:shadowDy="1"
+        android:shadowRadius="2" />
+
+    <!-- Subtle glass divider -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginTop="10dp"
-        android:layout_marginBottom="10dp"
-        android:background="#55FFFFFF"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="6dp"
+        android:background="#3DFFFFFF"
         android:text="" />
 
+    <!-- Bottom row: next prayer (Reem Kufi) + prayer time + countdown capsule -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -105,70 +116,73 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:layout_marginEnd="8dp"
             android:orientation="vertical">
 
-            <TextView
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="الصلاة القادمة"
-                android:textColor="#E8FFFFFF"
-                android:textSize="12sp"
-                android:fontFamily="sans-serif-medium"
-                android:shadowColor="#99000000"
-                android:shadowDx="0"
-                android:shadowDy="1"
-                android:shadowRadius="3" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
-            <TextView
-                android:id="@+id/widget_prayer"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:text="العصر"
-                android:textColor="#FFFFFFFF"
-                android:textSize="31sp"
-                android:textStyle="bold"
-                android:fontFamily="@font/reem_kufi_semibold"
-                android:shadowColor="#B8000000"
-                android:shadowDx="0"
-                android:shadowDy="2"
-                android:shadowRadius="4" />
+                <ImageView
+                    android:id="@+id/widget_next_label_img"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:adjustViewBounds="true"
+                    android:maxHeight="16dp"
+                    android:scaleType="fitStart"
+                    android:contentDescription="الصلاة القادمة" />
 
-            <TextView
-                android:id="@+id/widget_prayer_time"
+                <TextView
+                    android:id="@+id/widget_prayer_time"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="04:15 ص"
+                    android:textColor="#FFF5DC8E"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:singleLine="true"
+                    android:includeFontPadding="false"
+                    android:fontFamily="sans-serif-medium"
+                    android:shadowColor="#99000000"
+                    android:shadowDx="0"
+                    android:shadowDy="1"
+                    android:shadowRadius="2" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/widget_prayer_img"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:text="04:15 م"
-                android:textColor="#FFF1D580"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:fontFamily="sans-serif-medium"
-                android:shadowColor="#99000000"
-                android:shadowDx="0"
-                android:shadowDy="1"
-                android:shadowRadius="3" />
+                android:layout_marginTop="2dp"
+                android:adjustViewBounds="true"
+                android:maxHeight="30dp"
+                android:scaleType="fitStart"
+                android:contentDescription="الصلاة القادمة" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minWidth="120dp"
+            android:minWidth="106dp"
             android:orientation="vertical"
             android:gravity="center"
-            android:paddingStart="13dp"
-            android:paddingTop="9dp"
-            android:paddingEnd="13dp"
-            android:paddingBottom="9dp"
+            android:paddingStart="11dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="11dp"
+            android:paddingBottom="6dp"
             android:background="@drawable/widget_countdown_background">
 
-            <TextView
+            <ImageView
+                android:id="@+id/widget_countdown_label_img"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="الوقت المتبقي"
-                android:textColor="#E8FFFFFF"
-                android:textSize="11sp"
-                android:fontFamily="sans-serif-medium" />
+                android:adjustViewBounds="true"
+                android:maxHeight="15dp"
+                android:scaleType="fitCenter"
+                android:contentDescription="الوقت المتبقي" />
 
             <Chronometer
                 android:id="@+id/widget_countdown"
@@ -177,14 +191,16 @@
                 android:layout_marginTop="2dp"
                 android:countDown="true"
                 android:textColor="#FFFFFFFF"
-                android:textSize="21sp"
+                android:textSize="16sp"
                 android:textStyle="bold"
+                android:singleLine="true"
+                android:includeFontPadding="false"
                 android:fontFamily="sans-serif-medium"
                 android:gravity="center"
                 android:shadowColor="#99000000"
                 android:shadowDx="0"
                 android:shadowDy="1"
-                android:shadowRadius="3" />
+                android:shadowRadius="2" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
