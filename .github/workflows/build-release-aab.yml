@@ -91,7 +91,7 @@ jobs:
       - name: Upload signed AAB
         uses: actions/upload-artifact@v4
         with:
-          name: Afaq-Al-Iman-1.4-signed-aab
+          name: Afaq-Al-Iman-1.4-vc21-signed-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30
